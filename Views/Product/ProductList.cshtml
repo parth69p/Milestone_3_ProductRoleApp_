@@ -1,0 +1,49 @@
+@model IEnumerable<ProductRoleApp.Models.Product>
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<ProductRoleApp.Models.ApplicationUser> UserManager
+
+<h2>Product List</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+@{
+    var isAdmin = User.IsInRole("Admin");
+    var isManager = User.IsInRole("Manager");
+}
+
+@if (isAdmin)
+{
+    <a asp-action="Create" class="btn btn-success mb-2">Create New Product</a>
+}
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Price ($)</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var p in Model)
+        {
+            <tr>
+                <td>@p.Name</td>
+                <td>@p.Price</td>
+                <td>
+                    @if (isAdmin || isManager)
+                    {
+                        <a asp-action="Edit" asp-route-id="@p.Id" class="btn btn-primary btn-sm">Edit</a>
+                    }
+                    @if (isAdmin)
+                    {
+                        <a asp-action="Delete" asp-route-id="@p.Id" class="btn btn-danger btn-sm">Delete</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
